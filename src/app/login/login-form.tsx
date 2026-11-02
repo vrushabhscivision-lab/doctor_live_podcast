@@ -22,6 +22,13 @@ export function LoginForm() {
       });
 
       if (result?.error) {
+        const raw = decodeURIComponent(String(result.error));
+        if (/pool timeout|ECONNREFUSED|ENOTFOUND|connect/i.test(raw)) {
+          setError(
+            "Cannot connect to the database. On CapRover set MYSQL_HOST, MYSQL_PORT=25060, MYSQL_USER, MYSQL_PASSWORD (real DO password), MYSQL_DB, MYSQL_SSL=true, and allow this server IP in DigitalOcean Trusted Sources.",
+          );
+          return;
+        }
         setError("Invalid employee ID or password.");
         return;
       }

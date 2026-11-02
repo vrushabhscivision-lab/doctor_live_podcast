@@ -89,7 +89,14 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
-        const employee = await findEmployeeForAuth(parsed.data.username);
+        let employee: EmployeeAuthRow | null;
+        try {
+          employee = await findEmployeeForAuth(parsed.data.username);
+        } catch (error) {
+          const message =
+            error instanceof Error ? error.message : "Database connection failed";
+          throw new Error(message);
+        }
 
         if (!employee) {
           return null;

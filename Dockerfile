@@ -1,4 +1,4 @@
-# CapRover / DigitalOcean — Next.js + Prisma (MariaDB) + Spaces
+# CapRover / DigitalOcean — Next.js standalone + Prisma (MariaDB) + Spaces
 FROM node:20-bookworm-slim AS deps
 WORKDIR /app
 
@@ -39,17 +39,14 @@ RUN apt-get update -y \
 RUN groupadd --system --gid 1001 nodejs \
   && useradd --system --uid 1001 --gid nodejs nextjs
 
-COPY --from=builder /app/package.json ./
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/prisma ./prisma
-COPY --from=builder /app/src/generated ./src/generated
-COPY --from=builder /app/next.config.ts ./
-COPY --from=builder /app/prisma.config.ts ./
+# Standalone = traced runtime only (~tens of MB). Do NOT copy full node_modules
+# (that COPY was filling CapRover disk: "no space left on device").
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
 USER nextjs
 EXPOSE 3000
 
-# CapRover sets PORT; Next.js reads it automatically
-CMD ["npm", "start"]
+# CapRover sets PORT; standalone server.js reads it
+CMD ["node", "server.js"]

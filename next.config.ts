@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // CapRover: tiny runtime image (no full node_modules copy → avoids "no space left on device")
+  output: "standalone",
   experimental: {
     serverActions: {
       bodySizeLimit: "500mb",
